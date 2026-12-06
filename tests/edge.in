@@ -1,0 +1,34 @@
+customer 1 Sam
+add 17 100 5 Pen
+add 1 200 3 Book
+add 33 300 2 Tape
+add 49 100 0 Pen
+add 17 5 5 Clone
+name Pen
+view 17
+view 33
+recent
+order 1 17 1 33 3
+order 1 17 2 1 1
+process
+find 17
+process
+history 1
+recommend 17 3
+order 1 17 1 17 1
+order 1 33 1
+remove 33
+process
+update 17 125 2 Ink
+name Pen
+name Ink
+remove 17
+pairs 1
+recent
+history 1
+add 17 100 1 Reused
+find 1x
+update 1 99 -3 Book
+find 1
+process
+quit

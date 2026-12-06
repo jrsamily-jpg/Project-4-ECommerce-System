@@ -1,0 +1,45 @@
+Store ready. Type help for commands.
+Customer 1
+17 | Pen | $1.00 | stock 5 | sold 0
+1 | Book | $2.00 | stock 3 | sold 0
+LOW 1 stock 3
+33 | Tape | $3.00 | stock 2 | sold 0
+LOW 33 stock 2
+49 | Pen | $1.00 | stock 0 | sold 0
+LOW 49 stock 0
+ERROR ID already used
+17 | Pen | $1.00 | stock 5 | sold 0
+49 | Pen | $1.00 | stock 0 | sold 0
+17 | Pen | $1.00 | stock 5 | sold 0
+33 | Tape | $3.00 | stock 2 | sold 0
+33 | Tape | $3.00 | stock 2 | sold 0
+Queued for 1
+Queued for 1
+ERROR insufficient stock
+17 | Pen | $1.00 | stock 5 | sold 0
+Purchased by 1
+LOW 17 stock 3
+LOW 1 stock 2
+Purchase 1
+17 Pen x2 @ 100 cents
+1 Book x1 @ 200 cents
+2 points | 1 | Book | $2.00 | stock 2 | sold 1
+ERROR invalid quantity or duplicate item
+Queued for 1
+Removed 33
+ERROR unknown product
+17 | Ink | $1.25 | stock 2 | sold 2
+LOW 17 stock 2
+49 | Pen | $1.00 | stock 0 | sold 0
+17 | Ink | $1.25 | stock 2 | sold 2
+Removed 17
+No pairs
+ERROR no recent views
+Purchase 1
+17 Pen x2 @ 100 cents
+1 Book x1 @ 200 cents
+ERROR ID already used
+ERROR invalid integer
+ERROR invalid product
+1 | Book | $2.00 | stock 2 | sold 1
+ERROR empty queue

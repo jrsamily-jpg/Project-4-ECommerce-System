@@ -1,34 +1,63 @@
-# AI208 Project 4 — E-Commerce Product Recommendation and Inventory Management
-Jayden Shamily | December 8, 2026
+# AI208 Project 4 · Campus Store
+A full-stack campus store for Shamily and Jayden. The browser dashboard calls a C++17 HTTP backend that uses the project's custom data structures. SQLite stores the catalog changes, FIFO order queue, receipts and co-purchase history between launches.
 
-## Build and run
-Requires a C++17 compiler. Open this directory in VS Code, then run in its terminal:
+## Open the dashboard
 
-```sh
-g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o ecommerce
-./ecommerce
-./ecommerce --test
-./ecommerce --bench > performance.csv
-```
-On macOS, `clang++` can replace `g++`. On Windows use `ecommerce.exe` after compilation. No external libraries or network connection required. The entire implementation is in main.cpp; no separate headers are needed.
+On macOS, double-click **Start Campus Store.command**. It builds the server and opens the store in your browser. Keep its terminal window open while using the dashboard. macOS needs the Xcode Command Line Tools (C++ compiler and Make).
 
-The application initializes 30 fictional products, 10 customers, 20 seeded undirected relationships, and 10 completed purchases. All changes are in memory and reset when the program restarts. Product names are single tokens; exact name search is case-sensitive. Prices are illustrative doubles, not production-grade currency storage.
+On macOS or Linux, run **make serve** in this folder and open **http://127.0.0.1:8765**. Linux also needs SQLite 3 development headers. Press Ctrl+C to stop the server. To select a different port or database, run `make dashboard` followed by `./dashboard 8766 data/alternate.sqlite3`. The server binds to this computer's loopback interface.
 
-## Demonstration
-1. Catalog (1); search ID 1 (2), or enter 0 and Product_1 for name search.
-2. Sort (6): 0 price ascending, 1 sales descending, 2 stock descending.
-3. Top products (7); recommendations (8), enter 1. Direct related edges and weights are displayed.
-4. Add (3): `31 Test 10 1`; update (4): `31 2 1`; low stock (11).
-5. Order (9): `1 2 1 2`; history (10): `1`. Try `1 2 31 31` to demonstrate rejection without stock mutation.
-6. BFS/DFS (12): `1 1` then `1 0`; viewed history (13); remove (5): `31`; exit (0).
+## Five-minute dashboard demonstration
 
-The queue processes orders immediately through the menu; rejected orders are removed from the queue. The stack uses vector push_back and reverse display. The heap ranks by sales (ties favor larger IDs). Recommendation score: direct neighbor 10 + edge weight, second-hop neighbor 1. Edge weights include seeded relationships plus co-purchase counts, not exclusively transaction counts. Recommendations can include unavailable products. The catalog hash uses 101 buckets; benchmark hash tables use 2n+1 buckets. The unbalanced BST indexes (price, ID). No persistence or graphical UI is provided.
+1. In **Overview**, inspect gross sales, best sellers and low-stock counts. Initially the store contains 30 active products, 10 customers and 10 purchases.
+2. In **Inventory**, search for Notebook. Choose **Edit**, set stock to 5, and save. The default low-stock threshold is 5.
+3. Choose **New order** and select Alex. Add one Notebook and two Gel Pens as distinct basket lines. Choose **Queue order**.
+4. In **Orders**, choose **Process next order**. Overview now shows the notebook with four units remaining. In **Customers**, Alex's latest receipt totals $8.00.
+5. In **Recommendations**, select Notebook. Gel Pen appears with 11 points from direct and two-hop connections. Inspect its four shared baskets and the BFS/DFS traversal results.
+6. Restart with the same database to continue the session. For repeat demonstrations use a fresh database filename.
 
-## Files
-- main.cpp: complete C++17 implementation, seed data, assertions, and benchmarks.
-- performance.csv: actual local benchmark measurements (nanoseconds per lookup, milliseconds per merge sort).
-- TEST_CASES.md: expected behavior and verification scope.
-- Project_Report.pdf: technical report.
-- Presentation.pptx: 15-minute presentation, 14 slides.
+## Backend and storage
 
-Review and run on your own machine before submitting. Measurements vary by hardware/compiler; check course policy on AI assistance and disclose it if required.
+The first launch imports data/campus.txt in one SQLite transaction. The server records validated commands in data/store.sqlite3, replays them into the C++ store per request, and uses SQLite transactions to serialize writes. Request IDs deduplicate submitted changes. A failed fulfillment removes that basket from the queue without changing inventory or purchase history. Replay suits classroom datasets and adds work proportional to the event history. The benchmark measures the in-memory algorithms separately.
+
+The browser uses GET /api/state?sort=name (also price, stock and sales), GET /api/related?id=1, and POST /api/actions. Writes carry a plain-text store command and a unique X-Request-ID. dashboard.cpp handles HTTP and SQLite, snapshot.h serializes store data, and web/ contains the interface. To run the restart and duplicate-request checks, use `make dashboard-test` with Python 3 installed.
+
+## Command-line simulator
+Open a terminal in this folder. Use a C++17 compiler (Clang or GCC) and Make.
+
+    make
+    ./store
+
+Type `help` for the command list and `quit` to exit. Without Make, compile with
+`c++ -std=c++17 -O2 main.cpp commands.cpp -o store`. Run from this directory so the default
+dataset can be found. On Windows use a C++17 toolchain and run the resulting
+executable with the same arguments.
+
+## Demonstrate and verify
+- `make demo` runs the scripted demonstration. The fixture starts with a notebook at 9 units and 3 sold. An admin counts 5 units, then a purchase reduces stock to 4 and triggers a low-stock alert.
+- `make test` checks the two CLI transcripts against their expected outputs using diff. Success has exit status 0.
+- `make bench` rebuilds and runs the C++ timing experiment. The original measurements are in performance.csv and the technical report.
+- Read the PowerPoint presentation alongside the live demo. Pause after the stock alert, the buyer's history, and the first recommendation.
+- `./store --empty` starts an empty store. `./store path/to/file` replays an alternate command file before accepting input. All changes last for one process. Each new standard launch reloads data/campus.txt.
+
+## Command reference
+| Command | Behavior |
+|---|---|
+| add ID CENTS STOCK NAME | Create an item. IDs are positive and unique across the session. Prices use integer cents. Names may contain spaces. |
+| update ID CENTS STOCK NAME | Replace current price, on-hand count and name. Sales persist. |
+| remove ID | Retire an ID and remove active links. Prior purchases retain their original name and price. |
+| find ID / name NAME | Retrieve by ID or all exact, case-sensitive name matches. |
+| catalog / sort KEY | List in name order or sort by price ascending, stock descending or sales descending. Ties use ascending ID. |
+| view ID / recent | Record a view or pop the most recent surviving product. |
+| customer ID NAME | Register a customer. |
+| order CUSTOMER ID QTY [ID QTY ...] | Queue a basket of distinct products. Quantities must be positive. |
+| process / history CUSTOMER | Process the oldest order or display the customer's completed baskets. Failed orders are discarded. Stock and prices are checked at processing time. |
+| low / threshold N | Print inventory below the threshold, or set a nonnegative threshold and rescan. Default is 5. |
+| top K / recommend ID K | Rank by units sold or by direct and two-hop co-purchase evidence. Only recommendations filter out-of-stock candidates. |
+| pairs ID / bfs ID / dfs ID | Show basket counts for direct neighbors or explore the connected component. |
+
+## Project files
+main.cpp runs the CLI. commands.cpp parses commands for both interfaces. store.h implements domain classes, transactions and graph logic.
+structures.h implements the indexes, queue, stack, heap and merge sort. benchmark.cpp
+runs the experiments. tests/ contains sample inputs and expected outputs for the live
+demo and failure cases. data/campus.txt is the editable sample dataset.
