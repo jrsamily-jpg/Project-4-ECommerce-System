@@ -1,5 +1,9 @@
 # AI208 Project 4 · Campus Store
-A full-stack campus store for Shamily and Jayden. The browser dashboard calls a C++17 HTTP backend that uses the project's custom data structures. SQLite stores the catalog changes, FIFO order queue, receipts and co-purchase history between launches.
+**[Open the Campus Store dashboard](https://jrsamily-jpg.github.io/Project-4-ECommerce-System/)**
+
+Try inventory, checkout, customer history and recommendations directly in your browser. The GitHub Pages edition runs the project’s C++ engine as WebAssembly. Changes stay in your browser tab across reloads.
+
+A full-stack campus store by Jayden Shamily. The browser dashboard calls a C++17 HTTP backend that uses the project's custom data structures. SQLite stores the catalog changes, FIFO order queue, receipts and co-purchase history between launches.
 
 ## Open the dashboard
 

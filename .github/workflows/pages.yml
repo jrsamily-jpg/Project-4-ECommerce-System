@@ -1,0 +1,35 @@
+name: Publish Campus Store
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: campus-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WebAssembly compiler
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends emscripten
+      - name: Build dashboard
+        run: pages/build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy dashboard
+        id: publish
+        uses: actions/deploy-pages@v4

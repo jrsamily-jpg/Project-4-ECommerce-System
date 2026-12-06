@@ -26,7 +26,8 @@ const action=(key,text,id='',style='quiet')=>`<button type="button" class="${sty
 const stock=p=>p.stock<state.threshold?`<span class="stocktag">${p.stock} left</span>`:`<span class="chip">${p.stock} in stock</span>`;
 const productOptions=id=>state.products.map(p=>`<option value="${p.id}" ${id===p.id?'selected':''}>${html(p.name)} · #${p.id}</option>`).join('');
 function notify(text,error=false){let node=$('#status');node.hidden=!text;node.textContent=text;node.className=error?'error':'';}
-async function api(url,options){const r=await fetch(url,options);const data=await r.json();if(!r.ok)throw Error(data.message||'Request failed');return data;}
+const storeRequest = typeof campusPagesRequest === "function" ? campusPagesRequest : fetch;
+async function api(url,options){const r=await storeRequest(url,options);const data=await r.json();if(!r.ok)throw Error(data.message||'Request failed');return data;}
 async function refresh(){state=await api('/api/state?sort='+sort);if(!buyer(buyerId)) buyerId=state.customers[0]?.id;if(!product(sourceId)) sourceId=product(1)?.id??state.products[0]?.id;render();if(section==='Recommendations'&&sourceId)await loadGraph();}
 async function loadGraph(){
  const version=++loadingGraph;graph=null;render();
@@ -38,7 +39,7 @@ async function mutate(command){
  busy=true;
  if(!retryCommand||retryCommand.command!==command)retryCommand={command,id:crypto.randomUUID()};
  try{
-  const response=await fetch('/api/actions',{method:'POST',headers:{'X-Request-ID':retryCommand.id,'Content-Type':'text/plain'},body:command});
+  const response=await storeRequest('/api/actions',{method:'POST',headers:{'X-Request-ID':retryCommand.id,'Content-Type':'text/plain'},body:command});
   const result=await response.json();retryCommand=null;
   await refresh();if(!response.ok)throw Error(result.message);
   notify(result.message.trim().split('\n')[0]);return true;
